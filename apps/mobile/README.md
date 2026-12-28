@@ -2,7 +2,7 @@
 
 Android-first Flutter app. iOS is structurally supported but not in scope yet (no iOS billing).
 
-- Flutter 3.47 stable / Dart 3.13, Material 3
+- Flutter 3.50 stable / Dart 3.14, Material 3
 - State: Riverpod 3 · Routing: go_router · HTTP: dio · Auth: supabase_flutter (PKCE) · i18n: `flutter gen-l10n` (ARB in `lib/l10n`)
 - Screens: log in, sign up, forgot/reset password, dashboard (plan, usage, recent scans), new scan, scan progress, report, finding detail, history (search, pagination), account (profile, plan/usage, legal links, log out, delete account)
 - Offline: the last account, scan list and up to 20 finished reports are cached (read-only) and shown with an offline banner; the cache is cleared on log-out and account deletion

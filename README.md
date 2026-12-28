@@ -11,7 +11,7 @@ apps/
   web/              Next.js 16 (App Router, React 19, Tailwind 4) — marketing site + scan/report pages, static export on Cloudflare Pages
   api/              NestJS 12 — REST API + scan worker (pg-boss)
     src/scanner/    Guarded HTTP client (SSRF defences), checks, PSI integration, scan runner
-  mobile/           Flutter 3.47 — Android-first app (Riverpod 3, go_router)
+  mobile/           Flutter 3.50 — Android-first app (Riverpod 3, go_router)
 packages/
   design-tokens/    tokens.json → CSS variables (web) + Dart constants (mobile)
   shared/           Plan config, URL normalisation, check catalogue (finding copy), report types
@@ -59,7 +59,7 @@ flowchart LR
 | -------------------------- | ------------------------ | -------------------------------------------- |
 | Node.js                    | 22+ (`.nvmrc`)           |                                              |
 | pnpm                       | 10.28+                   | `corepack enable`                            |
-| Flutter                    | 3.47+ stable (Dart 3.13) | Mobile only                                  |
+| Flutter                    | 3.50+ stable (Dart 3.14) | Mobile only                                  |
 | Android SDK + JDK 17       |                          | To build the APK                             |
 | Supabase CLI + Docker      | latest                   | For a full local Supabase (`supabase start`) |
 | PostgreSQL client (`psql`) | 16+                      | For `pnpm db:verify`                         |

@@ -9,7 +9,7 @@
 | `pnpm openapi:check` fails after an API change                                   | Run `pnpm openapi && pnpm tokens` and commit the regenerated files (OpenAPI JSON, TS client, Dart client) |
 | Web types don't know a new API route                                             | Rebuild the TS client: `pnpm --filter @weblume/api-client-ts run build`                                   |
 | API database tests are skipped                                                   | Set `TEST_DATABASE_URL`, after `pnpm db:test-setup`                                                       |
-| Flutter: `flutter` not found                                                     | Install Flutter 3.47 stable, or add the SDK's `bin` to `PATH`                                             |
+| Flutter: `flutter` not found                                                     | Install Flutter 3.50 stable, or add the SDK's `bin` to `PATH`                                             |
 | Android emulator can't reach the local API                                       | Use `http://10.0.2.2:4000`, not `localhost`                                                               |
 
 ## API

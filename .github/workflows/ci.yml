@@ -24,7 +24,7 @@ permissions:
 
 env:
   # Pinned so a new Flutter release cannot break CI or change app builds on its own. Raise it on purpose.
-  FLUTTER_VERSION: 3.47.9
+  FLUTTER_VERSION: 3.50.4
 
 jobs:
   typescript:
