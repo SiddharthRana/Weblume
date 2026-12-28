@@ -7,6 +7,7 @@ import {
   type SourceStatus,
   type SourcesMap,
 } from '@weblume/shared';
+import { PageTooComplexError } from './checks/dom';
 import { runHtmlChecks } from './checks/html-checks';
 import { checkHttpRedirect, checkLinks, checkRobotsAndSitemap } from './checks/site-checks';
 import type { CheckOutcome, RawFinding } from './checks/types';
@@ -121,13 +122,26 @@ export async function runScan(
   }
 
   const html = page.body?.toString('utf8') ?? '';
-  const htmlOut = runHtmlChecks({
-    finalUrl: page.url,
-    chain: page.chain,
-    headers: page.headers,
-    html,
-    bytes: page.body?.length ?? 0,
-  });
+  let htmlOut: ReturnType<typeof runHtmlChecks>;
+  try {
+    htmlOut = runHtmlChecks({
+      finalUrl: page.url,
+      chain: page.chain,
+      headers: page.headers,
+      html,
+      bytes: page.body?.length ?? 0,
+    });
+  } catch (e) {
+    if (!(e instanceof PageTooComplexError)) throw e;
+    controller.abort();
+    // Shares the code (and message) of a page with too many bytes, which every client already knows.
+    return {
+      status: 'failed',
+      failureCode: 'response_too_large',
+      finalUrl: page.url,
+      details: { reason: 'too_complex' },
+    };
+  }
 
   const sources: SourcesMap = { page_fetch: { status: 'ok' } };
   const isHttps = page.url.startsWith('https:');
