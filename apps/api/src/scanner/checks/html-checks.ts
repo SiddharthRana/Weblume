@@ -1,4 +1,4 @@
-import { load, type CheerioAPI } from 'cheerio';
+import { attr, parseHtml, select, textOf, type HtmlDocument } from './dom';
 import { type CheckOutcome, emptyOutcome, record } from './types';
 
 export interface PageContext {
@@ -32,12 +32,12 @@ const text = (s: string | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
 
 /** Parses once and runs every HTML/HTTP-level check. Pure: no network access. */
 export function runHtmlChecks(page: PageContext): CheckOutcome & { links: string[] } {
-  const $ = load(page.html);
+  const doc = parseHtml(page.html);
   const out = emptyOutcome();
   const final = new URL(page.finalUrl);
   const isHttps = final.protocol === 'https:';
 
-  seoChecks($, page, out);
+  seoChecks(doc, page, out);
 
   // ---- Technical
   record(out, 'tech.https.missing', !isHttps, { url: page.finalUrl });
@@ -46,11 +46,11 @@ export function runHtmlChecks(page: PageContext): CheckOutcome & { links: string
     const maxAge = Number(/max-age\s*=\s*"?(\d+)/i.exec(hsts)?.[1] ?? 0);
     record(out, 'tech.hsts.missing', maxAge <= 0, hsts ? { header: hsts } : {});
     const insecure = new Set<string>();
-    for (const [sel, attr] of MIXED_CONTENT_SELECTORS) {
-      $(sel).each((_, el) => {
-        const v = $(el).attr(attr)?.trim() ?? '';
+    for (const [sel, name] of MIXED_CONTENT_SELECTORS) {
+      for (const el of select(doc, sel)) {
+        const v = attr(el, name)?.trim() ?? '';
         if (/^http:\/\//i.test(v)) insecure.add(v);
-      });
+      }
     }
     record(out, 'tech.mixed_content', insecure.size > 0, {
       count: insecure.size,
@@ -59,29 +59,28 @@ export function runHtmlChecks(page: PageContext): CheckOutcome & { links: string
   }
   const hops = page.chain.length - 1;
   record(out, 'tech.redirects.chain', hops >= 2, { hops, chain: page.chain });
-  record(out, 'tech.viewport.missing', $('meta[name="viewport" i]').length === 0);
-  record(out, 'tech.favicon.missing', $('link[rel~="icon" i]').length === 0);
+  record(out, 'tech.viewport.missing', select(doc, 'meta[name="viewport" i]').length === 0);
+  record(out, 'tech.favicon.missing', select(doc, 'link[rel~="icon" i]').length === 0);
   record(out, 'tech.page_size.large', page.bytes > LIMITS.largeHtmlBytes, { bytes: page.bytes });
 
   // ---- Accessibility
-  record(out, 'a11y.html_lang.missing', text($('html').attr('lang')) === '');
+  record(out, 'a11y.html_lang.missing', text(attr(select(doc, 'html')[0], 'lang')) === '');
   const noAlt: string[] = [];
-  $('img:not([alt])').each((_, el) => {
-    const img = $(el);
-    const role = (img.attr('role') ?? '').toLowerCase();
-    if (img.attr('aria-hidden') === 'true' || role === 'presentation' || role === 'none') return;
-    noAlt.push(img.attr('src') ?? '(no src)');
-  });
+  for (const img of select(doc, 'img:not([alt])')) {
+    const role = (attr(img, 'role') ?? '').toLowerCase();
+    if (attr(img, 'aria-hidden') === 'true' || role === 'presentation' || role === 'none') continue;
+    noAlt.push(attr(img, 'src') ?? '(no src)');
+  }
   record(out, 'a11y.image_alt.missing', noAlt.length > 0, {
     count: noAlt.length,
     examples: noAlt.slice(0, LIMITS.maxEvidence),
   });
 
-  return { ...out, links: extractLinks($, page.finalUrl) };
+  return { ...out, links: extractLinks(doc, page.finalUrl) };
 }
 
-function seoChecks($: CheerioAPI, page: PageContext, out: CheckOutcome): void {
-  const title = text($('title').first().text());
+function seoChecks(doc: HtmlDocument, page: PageContext, out: CheckOutcome): void {
+  const title = text(textOf(select(doc, 'title')[0]));
   record(out, 'seo.title.missing', title === '');
   if (title) {
     const len = [...title].length;
@@ -91,7 +90,7 @@ function seoChecks($: CheerioAPI, page: PageContext, out: CheckOutcome): void {
     });
   }
 
-  const description = text($('meta[name="description" i]').first().attr('content'));
+  const description = text(attr(select(doc, 'meta[name="description" i]')[0], 'content'));
   record(out, 'seo.meta_description.missing', description === '');
   if (description) {
     const len = [...description].length;
@@ -106,24 +105,24 @@ function seoChecks($: CheerioAPI, page: PageContext, out: CheckOutcome): void {
     );
   }
 
-  const h1Count = $('h1').length;
+  const h1Count = select(doc, 'h1').length;
   record(out, 'seo.h1.missing', h1Count === 0);
   if (h1Count > 0) record(out, 'seo.h1.multiple', h1Count > 1, { count: h1Count });
 
   const skips: { from: string; to: string }[] = [];
   let prev = 0;
-  $('h1, h2, h3, h4, h5, h6').each((_, el) => {
-    const level = Number((el as { tagName: string }).tagName.slice(1));
+  for (const el of select(doc, 'h1, h2, h3, h4, h5, h6')) {
+    const level = Number(el.name.slice(1));
     if (prev > 0 && level > prev + 1) skips.push({ from: `h${prev}`, to: `h${level}` });
     prev = level;
-  });
+  }
   record(out, 'seo.headings.skipped_level', skips.length > 0, {
     examples: skips.slice(0, LIMITS.maxEvidence),
   });
 
-  const canonicals = $('link[rel~="canonical" i]')
-    .map((_, el) => $(el).attr('href')?.trim() ?? '')
-    .get();
+  const canonicals = select(doc, 'link[rel~="canonical" i]').map(
+    (el) => attr(el, 'href')?.trim() ?? '',
+  );
   if (canonicals.length === 0) {
     record(out, 'seo.canonical.missing', true);
   } else {
@@ -149,9 +148,8 @@ function seoChecks($: CheerioAPI, page: PageContext, out: CheckOutcome): void {
     }
   }
 
-  const robotsMeta = $('meta[name="robots" i], meta[name="googlebot" i]')
-    .map((_, el) => $(el).attr('content') ?? '')
-    .get()
+  const robotsMeta = select(doc, 'meta[name="robots" i], meta[name="googlebot" i]')
+    .map((el) => attr(el, 'content') ?? '')
     .join(',');
   const robotsHeader = page.headers['x-robots-tag'] ?? '';
   const noindex =
@@ -162,7 +160,7 @@ function seoChecks($: CheerioAPI, page: PageContext, out: CheckOutcome): void {
   });
 
   const missingOg = ['og:title', 'og:description', 'og:image'].filter(
-    (p) => text($(`meta[property="${p}" i]`).first().attr('content')) === '',
+    (p) => text(attr(select(doc, `meta[property="${p}" i]`)[0], 'content')) === '',
   );
   record(out, 'seo.open_graph.missing', missingOg.length > 0, { missing: missingOg });
 }
@@ -171,9 +169,9 @@ const stripTrailingSlash = (u: string) => u.replace(/\/$/, '');
 const withoutHash = (u: string) => u.split('#')[0]!;
 
 /** Unique absolute http(s) links on the page, excluding the page itself. Respects <base href>. */
-export function extractLinks($: CheerioAPI, pageUrl: string): string[] {
+export function extractLinks(doc: HtmlDocument, pageUrl: string): string[] {
   let base = pageUrl;
-  const baseHref = $('base[href]').first().attr('href');
+  const baseHref = attr(select(doc, 'base[href]')[0], 'href');
   if (baseHref) {
     try {
       base = new URL(baseHref, pageUrl).toString();
@@ -183,19 +181,19 @@ export function extractLinks($: CheerioAPI, pageUrl: string): string[] {
   }
   const seen = new Set<string>();
   const self = withoutHash(pageUrl);
-  $('a[href]').each((_, el) => {
-    const href = $(el).attr('href')?.trim();
-    if (!href || href.startsWith('#')) return;
+  for (const el of select(doc, 'a[href]')) {
+    const href = attr(el, 'href')?.trim();
+    if (!href || href.startsWith('#')) continue;
     let u: URL;
     try {
       u = new URL(href, base);
     } catch {
-      return;
+      continue;
     }
-    if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') continue;
     u.hash = '';
     const s = u.toString();
     if (s !== self) seen.add(s);
-  });
+  }
   return [...seen];
 }

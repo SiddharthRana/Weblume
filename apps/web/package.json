@@ -16,13 +16,13 @@
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
-    "@next/mdx": "^16.4.3",
+    "@next/mdx": "^16.5.3",
     "@sentry/browser": "^11.10.0",
     "@supabase/supabase-js": "^2.118.0",
     "@weblume/api-client-ts": "workspace:*",
     "@weblume/design-tokens": "workspace:*",
     "@weblume/shared": "workspace:*",
-    "next": "^16.4.3",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remark-gfm": "^4.0.1"
@@ -37,7 +37,7 @@
     "@types/react-dom": "^19.3.0",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^10.13.0",
-    "eslint-config-next": "^16.4.3",
+    "eslint-config-next": "^16.5.3",
     "postcss": "^8.5.32",
     "tailwindcss": "^4.3.3",
     "wrangler": "^4.157.0"
