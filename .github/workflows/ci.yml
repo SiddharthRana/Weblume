@@ -22,6 +22,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Pinned so a new Flutter release cannot break CI or change app builds on its own. Raise it on purpose.
+  FLUTTER_VERSION: 3.50.4
+
 jobs:
   typescript:
     name: TypeScript (web, api, packages)
@@ -99,6 +103,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
       - name: Format check
@@ -111,7 +116,8 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          # Lint in Android Gradle Plugin 9.3 crashes on 17.
+          java-version: '21'
           cache: gradle
           cache-dependency-path: apps/mobile/android/**/*.gradle*
       # GitHub's runners for private repositories have 2 CPUs and about 7 GB of memory; the project's
@@ -253,11 +259,13 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          # Lint in Android Gradle Plugin 9.3 crashes on 17.
+          java-version: '21'
           cache: gradle
           cache-dependency-path: apps/mobile/android/**/*.gradle*
       # GitHub's runners for private repositories have 2 CPUs and about 7 GB of memory; the project's

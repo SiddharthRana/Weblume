@@ -71,7 +71,7 @@ export const SCAN_FAILURE_MESSAGES: Record<ScanFailureCode, string> = {
   tls_error: 'The website’s HTTPS certificate couldn’t be verified.',
   timeout: 'The website took too long to respond.',
   too_many_redirects: 'The address redirected too many times.',
-  response_too_large: 'The page is larger than the maximum size we scan.',
+  response_too_large: 'The page is too large or too complex for us to scan.',
   not_html: 'That address doesn’t return a web page (HTML).',
   http_error: 'The website returned an error instead of the page.',
   internal_error: 'Something went wrong on our side. Retrying won’t count against your quota.',
