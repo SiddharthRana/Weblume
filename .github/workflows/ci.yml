@@ -116,7 +116,8 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          # Lint in Android Gradle Plugin 9.3 crashes on 17.
+          java-version: '21'
           cache: gradle
           cache-dependency-path: apps/mobile/android/**/*.gradle*
       # GitHub's runners for private repositories have 2 CPUs and about 7 GB of memory; the project's
@@ -263,7 +264,8 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          # Lint in Android Gradle Plugin 9.3 crashes on 17.
+          java-version: '21'
           cache: gradle
           cache-dependency-path: apps/mobile/android/**/*.gradle*
       # GitHub's runners for private repositories have 2 CPUs and about 7 GB of memory; the project's

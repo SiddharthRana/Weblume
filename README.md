@@ -60,7 +60,7 @@ flowchart LR
 | Node.js                    | 22+ (`.nvmrc`)           |                                              |
 | pnpm                       | 10.28+                   | `corepack enable`                            |
 | Flutter                    | 3.50+ stable (Dart 3.14) | Mobile only                                  |
-| Android SDK + JDK 17       |                          | To build the APK                             |
+| Android SDK + JDK 21       |                          | To build the APK                             |
 | Supabase CLI + Docker      | latest                   | For a full local Supabase (`supabase start`) |
 | PostgreSQL client (`psql`) | 16+                      | For `pnpm db:verify`                         |
 
