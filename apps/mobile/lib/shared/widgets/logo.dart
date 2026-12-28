@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Geometric placeholder mark (mirrors apps/web/src/components/logo.tsx).
 class WeblumeMark extends StatelessWidget {

@@ -29,7 +29,7 @@ Paste this file, or point the new chat at it, to continue in a fresh conversatio
 | ----------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | API + scan worker | `apps/api`                                                            | NestJS 12 (SWC), Drizzle over Postgres, pg-boss queue, Supabase JWT auth                         |
 | Web               | `apps/web`                                                            | Next.js 16, React 19, Tailwind 4                                                                 |
-| Android app       | `apps/mobile`                                                         | Flutter 3.47 / Dart 3.13, Riverpod 3, go_router, dio, supabase_flutter (PKCE), in_app_purchase   |
+| Android app       | `apps/mobile`                                                         | Flutter 3.50 / Dart 3.14, Riverpod 3, go_router, dio, supabase_flutter (PKCE), in_app_purchase   |
 | Shared            | `packages/shared`, `packages/design-tokens`, `packages/api-client-ts` | Plans, URL rules, check copy, comparison logic; design tokens → CSS/TS/Dart; generated TS client |
 | Database          | `supabase/migrations`                                                 | Postgres + RLS (schema source of truth)                                                          |
 
